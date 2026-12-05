@@ -5,7 +5,7 @@ use std::time::Duration;
 use tauri::{AppHandle, Emitter};
 
 pub const CURRENT_APP_VERSION: &str = env!("CARGO_PKG_VERSION");
-pub const DEFAULT_GITHUB_REPO: &str = "piyushmaurya6/flowdl";
+pub const DEFAULT_GITHUB_REPO: &str = "piyushmaurya6/master-downloader";
 
 #[derive(Debug, Deserialize)]
 struct GithubAsset {

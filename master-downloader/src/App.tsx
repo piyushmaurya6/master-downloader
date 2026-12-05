@@ -1,5 +1,6 @@
 import React, { useCallback } from "react";
 import { X } from "lucide-react";
+import { AppUpdateBanner } from "./components/layout/AppUpdateBanner";
 import { AuthVaultModal } from "./components/auth/AuthVaultModal";
 import { HistoryLibraryView } from "./components/history/HistoryLibraryView";
 import { MediaInspectorCard } from "./components/inspector/MediaInspectorCard";
@@ -84,6 +85,7 @@ export const App: React.FC = () => {
     <div className="h-screen w-screen flex flex-col bg-[#07090E] text-slate-100 overflow-hidden select-none">
       {/* Custom Frameless Titlebar */}
       <Titlebar />
+      <AppUpdateBanner />
 
       {/* Main Split Workspace */}
       <div className="flex-1 flex min-h-0 overflow-hidden">

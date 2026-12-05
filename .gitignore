@@ -27,6 +27,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+.reanimate/
 
 # Bundled sidecars & compiled release installers (provisioned via scripts/setup-sidecars.ps1 & published on GitHub Releases)
 **/src-tauri/resources/bin/*.exe

@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import {
+  ArrowUpCircle,
   CheckCircle2,
   Cpu,
+  ExternalLink,
   FileArchive,
   FolderOpen,
   RefreshCw,
@@ -10,6 +12,12 @@ import {
   Volume2,
   Zap,
 } from "lucide-react";
+import {
+  checkForAppUpdate,
+  CURRENT_APP_VERSION,
+  GITHUB_REPO,
+  type AppUpdateCheckResult,
+} from "../../lib/githubUpdater";
 import { ipc, parseIpcError } from "../../lib/ipc";
 import { formatBytes } from "../../lib/utils";
 import { useSettingsStore } from "../../stores/useSettingsStore";
@@ -48,6 +56,31 @@ export const SettingsView: React.FC = () => {
     }
   );
   const [updatingBins, setUpdatingBins] = useState(false);
+  const [checkingAppUpdate, setCheckingAppUpdate] = useState(false);
+  const [appUpdateResult, setAppUpdateResult] = useState<AppUpdateCheckResult | null>(null);
+
+  const handleCheckAppUpdates = async () => {
+    setCheckingAppUpdate(true);
+    try {
+      const res = await checkForAppUpdate();
+      setAppUpdateResult(res);
+      if (res.updateAvailable) {
+        addToast({
+          title: `Update v${res.latestVersion} Available`,
+          description: "A newer Master Downloader release is ready on GitHub.",
+          variant: "info",
+        });
+      } else if (res.status === "up_to_date") {
+        addToast({
+          title: "Application Up to Date",
+          description: `Running latest v${res.currentVersion}.`,
+          variant: "success",
+        });
+      }
+    } finally {
+      setCheckingAppUpdate(false);
+    }
+  };
 
   useEffect(() => {
     if (settings) {
@@ -523,6 +556,64 @@ export const SettingsView: React.FC = () => {
               )
           )}
         </div>
+      </div>
+
+      {/* Application Updates via GitHub Releases */}
+      <div className="p-5 rounded-2xl bg-[#0F131D] border border-white/[0.08] space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <ArrowUpCircle className="w-4 h-4 text-indigo-400" />
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Application Updates ({GITHUB_REPO})
+              </h3>
+              <p className="text-[11px] font-mono text-slate-500">
+                Installed version: v{CURRENT_APP_VERSION}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleCheckAppUpdates}
+            disabled={checkingAppUpdate}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/35 text-xs font-medium text-indigo-200"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${checkingAppUpdate ? "animate-spin" : ""}`} />
+            <span>{checkingAppUpdate ? "Checking..." : "Check GitHub Releases"}</span>
+          </button>
+        </div>
+
+        {appUpdateResult && (
+          <div className="p-3 rounded-xl bg-[#07090E] border border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div>
+              {appUpdateResult.updateAvailable ? (
+                <span className="text-indigo-300 font-semibold">
+                  v{appUpdateResult.latestVersion} available on GitHub ({appUpdateResult.installerName || "Release"})
+                </span>
+              ) : appUpdateResult.status === "error" ? (
+                <span className="text-amber-400">
+                  {appUpdateResult.error || "Could not reach GitHub Releases."}
+                </span>
+              ) : (
+                <span className="text-emerald-400">
+                  Up to date — running latest v{appUpdateResult.currentVersion}.
+                </span>
+              )}
+            </div>
+            {appUpdateResult.updateAvailable && (
+              <a
+                href={appUpdateResult.installerUrl || appUpdateResult.releaseUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold"
+              >
+                <ExternalLink className="w-3 h-3" />
+                <span>Download Update</span>
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
